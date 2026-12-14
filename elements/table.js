@@ -25,7 +25,57 @@
     });
     return '<svg viewBox="-80 -80 160 160" class="shell-map" aria-hidden="true"><circle r="3" fill="#191026"/>'+dots.join('')+'</svg>';
   }
-  function select(e){
+  function select(e,peer){
+    const compare = $('#compare');
+    compare.replaceChildren(new Option('Choose an element',''));
+    for (const other of elements) {
+      if (other !== e) compare.add(new Option(other.z+' · '+other.name+' ('+other.sym+')',other.sym));
+    }
+    function renderComparison() {
+      const other = elements.find(atom => atom.sym === compare.value);
+      const result = $('#comparison');
+      result.hidden = !other;
+      if (!other) {
+        result.replaceChildren();
+        return;
+      }
+      const properties = [
+        ['Atomic number', atom => atom.z], ['Family', atom => families[atom.cat][0]],
+        ['Atomic mass / mass number', atom => atom.mass],
+        ['Period',atom => atom.period],['Group',atom => atom.group],
+        ...Object.entries(metrics).map(([key,title]) => [title,atom => atom[key]]),
+        ['Electron configuration',atom => lab.format(atom.z) + (lab.isPredicted(atom.z)?' (predicted)':'')]
+      ];
+      result.innerHTML = '<table><thead><tr><th>Property</th><th>'+e.name+'</th><th>'+other.name+'</th></tr></thead><tbody>'+
+        properties.map(([title,get]) => '<tr><th scope="row">'+title+'</th><td>'+(get(e)??'—')+'</td><td>'+(get(other)??'—')+'</td></tr>').join('')+
+        '</tbody></table><small>— indicates unavailable data.</small>';
+    }
+    compare.onchange = () => {
+      history.replaceState(null,'','#'+e.sym+(compare.value?'/'+compare.value:''));
+      renderComparison();
+    };
+    if (peer && elements.some(a=>a.sym===peer && a!==e)) compare.value = peer;
+    renderComparison();
+    const card = $('#add-card');
+    const cardKey = 'studyAssistant.cards.v1';
+    const question = 'What is the '+(lab.isPredicted(e.z)?'predicted ':'')+'ground-state electron configuration of '+e.name+' ('+e.sym+')?';
+    const status = $('#card-result');
+    status.textContent = '';
+    card.onclick = () => {
+      try {
+        const cards = JSON.parse(localStorage.getItem(cardKey) || '[]');
+        if (cards.some(item => item.question === question)) {
+          status.textContent = 'This card is already in your deck.';
+          return;
+        }
+        cards.push({id:crypto.randomUUID(),question,answer:lab.format(e.z,false),due:Date.now(),interval:0});
+        localStorage.setItem(cardKey,JSON.stringify(cards));
+        status.textContent = 'Added to your study desk.';
+      } catch {
+        status.textContent = 'Could not save this card. Check browser storage.';
+      }
+    };
+
     if(current)cells.get(current.z).setAttribute('aria-pressed','false');
     current=e;cells.get(e.z).setAttribute('aria-pressed','true');
     $('#name').textContent=e.name;$('#symbol').textContent=e.sym;$('#symbol').style.background=families[e.cat][1];$('#category').textContent='Element '+e.z+' · '+families[e.cat][0];
@@ -52,6 +102,14 @@
     return {count,first};
   }
   $('#search').oninput=apply;$('#mode').onchange=apply;$('#exceptions').onchange=apply;
-  $('#search').onkeydown=e=>{if(e.key==='Enter'){const {first}=apply();if(first)cells.get(first.z).click();}};
-  apply();select(elements.find(e=>e.sym.toLowerCase()===location.hash.slice(1).toLowerCase())||elements[28]);
+  $('#search').onkeydown=e=>{if(e.key==='Enter'){const {first}=apply();const exact=elements.find(atom=>atom.sym.toLowerCase()===e.target.value.trim().toLowerCase()&&!cells.get(atom.z).disabled);if(first)cells.get((exact||first).z).click();}};
+  function fromHash() {
+    const [sym,peer]=location.hash.slice(1).split('/');
+    const atom=elements.find(e=>e.sym.toLowerCase()===sym.toLowerCase());
+    select(atom||elements[28],peer);
+    if(atom) $('#details').scrollIntoView({block:'start'});
+  }
+  apply();
+  fromHash();
+  addEventListener('hashchange',fromHash);
 })();
