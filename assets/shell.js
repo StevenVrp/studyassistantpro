@@ -48,8 +48,7 @@
     placeholder: 'Search tools, elements, and experiments',
     shortcuts: [
       ...pages.slice(1).map(([label,path]) => [label,root+path,'Workspace']),
-      ...desk.map((label,i)=>[label,root+'desk/#'+routes[i],'Study desk']),
-      ['Fluoride formulas',root+'#formula','Chemistry']
+      ...desk.map((label,i)=>[label,root+'desk/#'+routes[i],'Study desk'])
     ],
     async load() {
       const [atoms, {labs}] = await Promise.all([getElements(), import('../physics-atlas/lib/registry.mjs')]);
