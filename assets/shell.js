@@ -14,7 +14,7 @@
     </div></header>`;
   const footer = document.createElement('footer');
   footer.className = 'suite-end';
-  footer.innerHTML = '<nav aria-label="Footer"><a href="https://www.singularitylabgroup.org/home/">Singularity Lab ↗</a><a href="'+root+'about/">About</a></nav>';
+  footer.innerHTML = '<nav aria-label="Footer"><a href="https://www.singularitylabgroup.org/home/">Singularity Lab <svg aria-hidden="true" width="1em" height="1em" style="vertical-align:-.14em" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M5 19 19 5M5 5h14v14"/></svg></a><a href="'+root+'about/">About</a></nav>';
   document.querySelector('main').after(footer);
   const menu = mount.querySelector('.menu');
   function expand(value) {
