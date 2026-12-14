@@ -10,7 +10,7 @@
   const formula = document.querySelector('#formula'), name = document.querySelector('#compound');
   const ratio = document.querySelector('#ratio'), toggle = document.querySelector('#playback');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  let index = 0, running = !motion.matches, interval;
+  let index = 0, running = false, interval;
   function render() {
     const [symbol, count, title] = entries[index];
     const ns = 'http://www.w3.org/1998/Math/MathML';
@@ -37,11 +37,11 @@
     clearInterval(interval);
     toggle.textContent = running ? 'Pause' : 'Play';
     toggle.setAttribute('aria-label', (running?'Pause':'Play')+' fluoride animation');
-    if (running && !document.hidden) interval = setInterval(next, 500);
+    if (running && !document.hidden) interval = setInterval(next, 6500);
   }
   toggle.addEventListener('click', () => {running = !running;sync();});
   document.querySelector('#advance').addEventListener('click', () => {running=false;sync();next();});
-  motion.addEventListener('change', () => {running=!motion.matches;sync();});
+  motion.addEventListener('change', () => {running=false;sync();});
   document.addEventListener('visibilitychange',sync);
   sync();
 })();

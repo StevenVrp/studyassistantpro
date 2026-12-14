@@ -24,3 +24,16 @@
 .desk-page .desk-back { display: inline-flex; align-items: center; gap: .5rem; color: var(--ink); background: var(--card); }
 .desk-back svg { flex: none; color: inherit; }
 
+
+/* Keep the dashboard and the overview on the same visual scale. */
+.desk-page:not(.dark-mode){--primary:#165fde;--primary-dark:#124cae;--ink:#131b2b;--line:#dfe4ed;--paper:#f6f8fc;--muted:#536078}
+.desk-page .desk-ledger{border-radius:22px;box-shadow:none;background:linear-gradient(115deg,#11234e,#173c81)}
+.desk-page .desk-ledger>a{border-color:#ffffff30}
+.desk-page .ring-value{stroke:#99caff}
+.desk-page .desk-head .desk-actions button{border-radius:26px;padding-inline:18px}
+.desk-page .desk-head .desk-actions button:first-child{background:#155fdc;border-color:#155fdc}
+.desk-page .desk-navigation .desk-tabs a:after{background:#2268e7}
+.desk-page .task-layout>*,.desk-page .panel{border-radius:20px}
+.desk-page .task-form input,.desk-page .task-form select{border-radius:12px}
+.desk-page .mast button{background:none;color:inherit;border:0;padding:0}
+@media(max-width:540px){.desk-page .desk-head{flex-wrap:wrap}.desk-page .desk-head .desk-actions{flex-wrap:wrap}}
